@@ -2,3 +2,4 @@
 *.patch text eol=lf -whitespace
 *.diff text eol=lf -whitespace
 runtime/rootfs/** text eol=lf
+bluetooth/rootfs/** text eol=lf

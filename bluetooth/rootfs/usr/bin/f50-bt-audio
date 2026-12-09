@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+R=/opt/f50-bluealsa
+cmd=${1:?Usage: f50-bt-audio bluealsa|bluealsa-cli|aplay|arecord ...}
+shift
+case "$cmd" in bluealsa|bluealsa-cli|aplay|arecord) ;; *) exit 2 ;; esac
+export ALSA_CONFIG_PATH="$R/asound.conf"
+export ALSA_PLUGIN_DIR="$R/usr/lib/alsa-lib"
+export GIO_MODULE_DIR="$R/usr/lib/gio/modules"
+export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/var/run/dbus/system_bus_socket
+unset LD_LIBRARY_PATH
+exec "$R/lib/ld-musl-aarch64.so.1" --library-path "$R/usr/lib:$R/lib" "$R/usr/bin/$cmd" "$@"

@@ -23,6 +23,6 @@
 
 `manifests/pre-flash-offline-validation.json` 是刷入前产生的历史文件，其中 `runtime_tested=false` 和 `flashed=false` 描述当时阶段；实际安装、通话和重启结果以本记录为准。
 
-尚未验证：蓝牙 A2DP 音乐、蓝牙 HFP/SCO 通话、SIP 端到端、长通话、多路、持续录音和其他型号。DSP 使用固件默认参数，未安装厂商 audio_structure/dsp_vbc/cvs 参数文件。
+后续同日补齐 BlueALSA 并通过 A2DP 连接、播放与普通重连测试，详见 [蓝牙验证](BLUEALSA.md)。尚未验证：蓝牙 HFP/SCO 通话、SIP 端到端、长通话、多路、持续录音和其他型号。DSP 使用固件默认参数，未安装厂商 audio_structure/dsp_vbc/cvs 参数文件。
 
 没有启用自动拨号、自动录音或 voice watcher。原始音频、号码、SIM 身份和原始设备日志不上传。
