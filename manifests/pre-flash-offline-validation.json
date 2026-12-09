@@ -1,0 +1,10 @@
+{
+  "status": "offline_bundle_checks_passed",
+  "kernel_release": "6.18.54-f50audio2",
+  "module_count": 237,
+  "initramfs_module_count": 26,
+  "wrapped_kernel_bytes": 31987720,
+  "generic_ramdisk_bytes": 1849937,
+  "runtime_tested": false,
+  "flashed": false
+}

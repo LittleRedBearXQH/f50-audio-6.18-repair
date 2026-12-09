@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+. /opt/f50-audio/env
+[ "$(uname -r)" = 6.18.54-f50audio2 ] || { echo 'audio kernel mismatch' >&2; exit 1; }
+R=/run/f50-audio
+if [ -f "$R/dsp-ready" ] && grep -q sprdphone /proc/asound/cards; then
+    echo 'F50 audio already initialized this boot'; exit 0
+fi
+calls=$(mu300-at 'AT+CLCC')
+printf '%s\n' "$calls" | grep -q '^OK' || { echo 'call state unavailable' >&2; exit 1; }
+if printf '%s\n' "$calls" | grep -q '^+CLCC:'; then echo 'audio initialization deferred: active call' >&2; exit 1; fi
+mkdir -p "$R"
+chmod 700 "$R"
+printf '%s\n' '378ceea78dbf013e10625e71efd6fab487d727e371884ae8daf078da2828b937  /lib/firmware/agdsp.bin' | sha256sum -c - || exit 1
+/usr/libexec/f50-audio-drivers load > "$R/drivers.log" 2>&1 || { cat "$R/drivers.log"; exit 1; }
+card=$(awk '/sprdphone/ {print $1;exit}' /proc/asound/cards)
+[ -n "$card" ] || exit 1
+B=/sys/devices/platform/audiocp_boot
+[ -e "$B/agdsp" ] || exit 1
+amixer -q -c "$card" cset name=agdsp_access_en 0 || true
+amixer -q -c "$card" cset name=agdsp_access_en 1 || true
+echo 1 > "$B/stop"
+dd if=/lib/firmware/agdsp.bin of="$B/agdsp" bs=4096 2> "$R/firmware.log"
+echo 1 > "$B/start"
+sleep 2
+# A failed pre-boot wake leaves the vendor control's reference count set.
+# Clear that count, then request a real wake after the firmware starts.
+amixer -q -c "$card" cset name=agdsp_access_en 0
+amixer -q -c "$card" cset name=agdsp_access_en 1
+for n in 'S_NORMAL_AP01_P_CODEC SWITCH' 'S_VOICE_PCM_P SWITCH' 'S_VOICE_P_CODEC SWITCH' 'S_VOICE_C_CODEC SWITCH'; do
+    amixer -q -c "$card" cset name="$n" 1
+done
+trap 'amixer -q -c "$card" cset name=agdsp_access_en 0 >/dev/null 2>&1 || true' EXIT
+/opt/mu300/bin/busybox timeout 12 pcmhost "/dev/snd/pcmC${card}D5p,/dev/snd/pcmC${card}D5c" 8000 1 1 > "$R/scene-probe.log" 2>&1 || { cat "$R/scene-probe.log"; exit 1; }
+grep -q '^started 2$' "$R/scene-probe.log" || exit 1
+touch "$R/dsp-ready"
+echo 'F50 audio ready: DSP firmware loaded, wake and duplex scene verified'

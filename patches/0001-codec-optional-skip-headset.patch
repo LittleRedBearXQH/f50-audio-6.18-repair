@@ -1,0 +1,43 @@
+--- a/sprd/codec/sprd/ump9620/codec/sprd-codec.c
++++ b/sprd/codec/sprd/ump9620/codec/sprd-codec.c
+@@ -51,6 +51,11 @@
+ #include "sprd-codec.h"
+ #include "sprd-headset.h"
+ 
++/* Opt in only on boards without an analog headset connector. */
++static bool mu300_skip_headset;
++module_param_named(skip_headset, mu300_skip_headset, bool, 0444);
++MODULE_PARM_DESC(skip_headset, "Skip analog headset initialization on jackless boards");
++
+ #define SOC_REG(r) ((unsigned short)(r))
+ #define FUN_REG(f) ((unsigned short)(-((f) + 1)))
+ #include "aud_topa_rf.h"
+@@ -5306,10 +5311,14 @@
+ 	 * Even without headset driver, codec could work well.
+ 	 * So, igore the return status here.
+ 	 */
+-	ret = sprd_headset_soc_probe(codec);
+-	if (ret == -EPROBE_DEFER) {
+-		sp_asoc_pr_info("The headset is not ready now\n");
+-		return ret;
++	if (!mu300_skip_headset) {
++		ret = sprd_headset_soc_probe(codec);
++		if (ret == -EPROBE_DEFER) {
++			sp_asoc_pr_info("The headset is not ready now\n");
++			return ret;
++		}
++	} else {
++		dev_info(codec->dev, "analog headset disabled for jackless board\n");
+ 	}
+ 
+ 	/* fix badly THD+N quality in HP path at the first time */
+@@ -5322,7 +5331,8 @@
+ /* power down chip */
+ static void sprd_codec_soc_remove(struct snd_soc_component *codec)
+ {
+-	sprd_headset_remove();
++	if (!mu300_skip_headset)
++		sprd_headset_remove();
+ }
+ 
+ static int sprd_codec_power_regulator_init(struct sprd_codec_priv *sprd_codec,

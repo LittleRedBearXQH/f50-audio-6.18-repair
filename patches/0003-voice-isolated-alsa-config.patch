@@ -1,0 +1,11 @@
+--- a/device/bin/mu300-voice
++++ b/device/bin/mu300-voice
+@@ -559,7 +559,7 @@
+ # plays it at a third of the speed, every frame twice: the "slow motion, crackly" echo of the first call that ran
+ # it (mu300-linux FINDINGS 188). A configuration of our own on top of the system's, for this one device name.
+ uplink_conf() {
+-    printf '</usr/share/alsa/alsa.conf>\npcm.mu300_uplink {\n\ttype plug\n\tslave { pcm "%s" rate %s channels 1 format S16_LE }\n}\n' \
++    printf '</opt/f50-audio/usr/share/alsa/alsa.conf>\npcm.mu300_uplink {\n\ttype plug\n\tslave { pcm "%s" rate %s channels 1 format S16_LE }\n}\n' \
+         "$PLAY" "$PLAY_RATE" > "$TMP/uplink.conf"
+ }
+ 

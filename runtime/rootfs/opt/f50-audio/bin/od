@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /opt/mu300/bin/busybox od "$@"

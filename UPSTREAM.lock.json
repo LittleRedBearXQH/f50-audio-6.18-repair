@@ -1,0 +1,37 @@
+{
+  "target": "ZTE F50 / MU300, custom OpenWrt 25.12.5",
+  "kernel_release": "6.18.54-f50audio2",
+  "linux": {
+    "version": "6.18.54",
+    "url": "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.54.tar.xz",
+    "sha256": "9df30b02dd8102bbd0be52556288ef6889ddbe7f1ddb96fbf847d0becf3eacac"
+  },
+  "mu300_linux": {
+    "repository": "https://github.com/kanoqwq/mu300-linux",
+    "commit": "177081c6fbae08647e7e87a2b7bd6e8ee0792072",
+    "note": "Original installed system identified itself as dirty commit 2160662c; its exact source was unavailable. This replacement is a rebuild from the pinned available source, not an exact reconstruction of that dirty tree."
+  },
+  "mu300_audio": {
+    "repository": "https://github.com/kai-wu-cortex/mu300-audio",
+    "commit": "53cbe6a7344b7fa175ff87a73630f05e5862f483"
+  },
+  "packaging_reference": {
+    "url": "https://github.com/dikeckaan/mu300-linux/releases/download/v2026.12.07.1/mu300-kernel.tar.gz",
+    "sha256": "4ef41ac89fa1618ceeb14b2eb38b010e731e30f9258237e34ee20cd8fb2cdc63",
+    "used_files": ["busybox", "logdw"]
+  },
+  "agdsp_firmware": {
+    "url": "https://github.com/dikeckaan/mu300-audio-firmware/releases/download/v1.0/agdsp.bin",
+    "sha256": "378ceea78dbf013e10625e71efd6fab487d727e371884ae8daf078da2828b937",
+    "bytes": 6291456,
+    "included": false
+  },
+  "alsa_runtime": {
+    "index": "https://downloads.openwrt.org/releases/25.12.5/packages/aarch64_generic/packages/packages.adb",
+    "key": "https://git.openwrt.org/keyring/plain/apk/openwrt-25.12.pem",
+    "packages": ["alsa-lib-1.2.11-r1.apk", "alsa-utils-1.2.11-r1.apk"],
+    "note": "Fetched through a signature-verified index. Extracted under /opt/f50-audio because the standard kmod-sound-core dependency does not describe this custom kernel."
+  },
+  "kernel_bundle_sha256": "1491b1c1416d87754c15584866b37ca8775c641ba715ee09d37dd8de1ce88dd2",
+  "runtime_archive_sha256": "08a1e71f068e9375089528c3e52d5359f6aa68f7c244273a00a5be8b6f889e8d"
+}

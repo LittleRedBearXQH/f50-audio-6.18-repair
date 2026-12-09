@@ -1,0 +1,6 @@
+export LD_LIBRARY_PATH=/opt/f50-audio/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+export ALSA_CONFIG_PATH=/opt/f50-audio/usr/share/alsa/alsa.conf
+export ALSA_CONFIG_DIR=/opt/f50-audio/usr/share/alsa
+export PATH=/opt/f50-audio/bin:$PATH:/opt/mu300/bin:/opt/mu300/busybox-bin:/usr/sbin:/sbin
+export MU300_RUN_DIR_LIB=/opt/f50-audio/lib/run-dir.sh
+export MU300_VOICE_TMP=/run/f50-voice

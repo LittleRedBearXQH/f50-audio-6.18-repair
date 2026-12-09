@@ -1,0 +1,3 @@
+#!/bin/sh
+. /opt/f50-audio/env
+exec "$@"

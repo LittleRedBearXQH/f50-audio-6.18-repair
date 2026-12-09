@@ -1,0 +1,6 @@
+#!/bin/sh
+. /opt/f50-audio/env
+case "${1:-status}" in
+    start) exec /usr/libexec/f50-audio-prepare ;;
+    *) exec /usr/libexec/f50-audio-drivers "$@" ;;
+esac

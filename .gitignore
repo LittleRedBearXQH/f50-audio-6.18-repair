@@ -1,0 +1,13 @@
+/work/
+/dist/
+*.raw
+*.wav
+*.mp3
+*.img
+*.bin
+*.tar.gz
+*.tar.xz
+*.apk
+*token*
+*.key
+__pycache__/

@@ -1,0 +1,12 @@
+#!/bin/sh /etc/rc.common
+START=95
+STOP=09
+start() {
+    /usr/bin/mu300-audio-env /usr/libexec/f50-audio-prepare
+}
+stop() {
+    calls=$(/opt/mu300/bin/mu300-at 'AT+CLCC') || return 1
+    printf '%s\n' "$calls" | grep -q '^OK' || return 1
+    if printf '%s\n' "$calls" | grep -q '^+CLCC:'; then echo 'audio busy with a call' >&2; return 1; fi
+    /usr/bin/mu300-audio-env mu300-voice audio stop
+}
