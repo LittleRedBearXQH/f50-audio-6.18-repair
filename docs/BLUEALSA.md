@@ -17,13 +17,14 @@ OpenWrt 25.12.5 已配置的软件源没有 BlueALSA 包。本次取得 Alpine 3
 ## 文件与服务
 
 - `/usr/bin/f50-bt-audio`：独立运行器，支持 bluealsa、bluealsa-cli、aplay、arecord。
-- `/etc/init.d/f50-bluealsa`：S96 开机启动 A2DP Source，procd 监管 BlueALSA。
+- `/etc/init.d/f50-bluealsa`：提供 A2DP Source 启停脚本，procd 监管 BlueALSA；按使用者要求不设开机启动。脚本中的 START=96 只声明启用后的启动顺序，不代表已启用。
 - `/etc/dbus-1/system.d/f50-bluealsa.conf`：只授权 root 拥有 BlueALSA 服务名，audio 组访问该服务。
 - `/opt/f50-bluealsa/asound.conf`：独立 ALSA 配置；不修改系统默认声卡。
 - D-Bus socket 显式指定为设备实际使用的 `/var/run/dbus/system_bus_socket`。
 - Alpine 包的状态目录编译为 `/usr/var/lib/bluealsa`，初始化服务负责创建该目录。
 
 ```sh
+/etc/init.d/f50-bluealsa start
 bluetoothctl connect <音箱MAC>
 f50-bt-audio bluealsa-cli list-pcms
 f50-bt-audio aplay -D bluealsa:DEV=<音箱MAC>,PROFILE=a2dp song.wav
@@ -39,6 +40,8 @@ f50-bt-audio aplay -D bluealsa:DEV=<音箱MAC>,PROFILE=a2dp song.wav
 
 恢复包 `f50-bluealsa-installed-20261209.tar.gz` SHA-256：`c25124df1a801ac7414fd25b727a8a41a77d26866ef4d2b70239f7bd49f747cb`。
 
-恢复包不包含配对密钥、设备状态缓存或测试音频。先核对校验和并保存同名自定义文件；使用 root 解压到 `/` 后执行 `/etc/init.d/f50-bluealsa enable`。新安装 D-Bus policy 后需调用 D-Bus ReloadConfig，或安排正常重启；不要为此强制重启有活动会话的系统 D-Bus。
+恢复包不包含配对密钥、设备状态缓存或测试音频，也不包含开机启动链接。先核对校验和并保存同名自定义文件；使用 root 解压到 `/` 后按需执行 `/etc/init.d/f50-bluealsa start`。本版不执行 enable。实机已执行 disable，并确认服务的开机启动处于关闭状态；disable 不会停止当时正在运行的服务。新安装 D-Bus policy 后需调用 D-Bus ReloadConfig，或安排正常重启；不要为此强制重启有活动会话的系统 D-Bus。
+
+此设置仅针对蓝牙音乐服务；已通过重启验证的蜂窝 DSP 初始化 f50-audio 是独立服务。
 
 卸载时先断开音箱，再 stop/disable f50-bluealsa，按备份恢复相关文件。无需改变蜂窝通话音频服务或内核。
